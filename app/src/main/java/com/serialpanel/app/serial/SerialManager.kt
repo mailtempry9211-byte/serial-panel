@@ -31,6 +31,11 @@ import java.nio.ByteBuffer
 import java.nio.CharBuffer
 import java.nio.charset.CodingErrorAction
 
+data class TxEvent(
+    val command: String,
+    val timestampMs: Long
+)
+
 sealed interface ConnectionStatus {
     val label: String
 
@@ -155,6 +160,9 @@ class SerialManager(private val context: Context) {
 
     private val _lineSequence = MutableStateFlow(0L)
     val lineSequence: StateFlow<Long> = _lineSequence.asStateFlow()
+
+    private val _lastSent = MutableStateFlow<TxEvent?>(null)
+    val lastSent: StateFlow<TxEvent?> = _lastSent.asStateFlow()
 
     private val usbReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context?, intent: Intent?) {
@@ -387,6 +395,12 @@ class SerialManager(private val context: Context) {
                         if (newLines.isNotEmpty()) {
                             appendLines(newLines)
                         }
+                    } else {
+                        accumulator.flushPartial()?.let { partial ->
+                            if (partial.isNotBlank()) {
+                                appendLines(listOf(partial))
+                            }
+                        }
                     }
                 }
             } catch (e: IOException) {
@@ -411,6 +425,7 @@ class SerialManager(private val context: Context) {
             return false
         }
         val payload = (command + "\n").toByteArray(Charsets.UTF_8)
+        _lastSent.value = TxEvent(command = command, timestampMs = System.currentTimeMillis())
         scope.launch {
             writeMutex.withLock {
                 val currentPort = activePort

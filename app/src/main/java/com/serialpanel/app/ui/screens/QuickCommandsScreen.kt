@@ -58,8 +58,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.serialpanel.app.data.QuickCommand
 import com.serialpanel.app.serial.ConnectionStatus
+import com.serialpanel.app.serial.TxEvent
 import com.serialpanel.app.ui.components.CompactStatusPill
 import com.serialpanel.app.ui.components.LiveLogFooter
+import com.serialpanel.app.ui.components.StopScanTopButton
 import com.serialpanel.app.ui.theme.PanelColors
 import kotlinx.coroutines.launch
 
@@ -68,6 +70,7 @@ import kotlinx.coroutines.launch
 fun QuickCommandsScreen(
     status: ConnectionStatus,
     lines: List<String>,
+    lastSent: TxEvent?,
     commands: List<QuickCommand>,
     onBack: () -> Unit,
     onConnectToggle: () -> Unit,
@@ -110,6 +113,15 @@ fun QuickCommandsScreen(
                     )
                 },
                 actions = {
+                    StopScanTopButton(onClick = {
+                        val sent = onSendCommand("stopscan")
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                if (sent) "Sent: stopscan" else "Not connected — plug in USB device first"
+                            )
+                        }
+                    })
+                    Spacer(modifier = Modifier.width(6.dp))
                     CompactStatusPill(
                         status = status,
                         onClick = onConnectToggle
@@ -139,6 +151,7 @@ fun QuickCommandsScreen(
         bottomBar = {
             LiveLogFooter(
                 lines = lines,
+                lastSent = lastSent,
                 onOpenTerminal = onOpenTerminal
             )
         }
@@ -170,10 +183,11 @@ fun QuickCommandsScreen(
                         .combinedClickable(
                             onClick = {
                                 val sent = onSendCommand(item.command)
-                                if (!sent) {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar("Not connected — plug in USB device first")
-                                    }
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        if (sent) "Sent: ${item.command}"
+                                        else "Not connected — plug in USB device first"
+                                    )
                                 }
                             },
                             onLongClick = {

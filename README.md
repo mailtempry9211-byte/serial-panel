@@ -63,9 +63,12 @@ Every time you push to GitHub, GitHub Actions automatically builds `app-debug.ap
 
 ## 5. App Screens Overview
 
-- **Home**: Connection status bar (`Disconnected` / `Permission needed` / `Connected`) with **Connect/Disconnect** button, navigation cards, and a live log strip at the bottom.
-- **Quick Commands**: Large one-tap preset command buttons (`scanap`, `stopscan`, `list -a`, `scansta`, `list -c`, `sniffbeacon`, `sniffprobe`, `sniffbt`, `info`, `settings`). Tap **`+`** to add your own custom label and raw command (saved on your phone across restarts). Long-press any button to edit or delete it.
-- **Live List**: Tap **Refresh (`list -a`)** to fetch and parse indexed items. Tap any parsed row to send `select -a <index>`. Unparseable lines are shown as raw text so nothing is lost.
+- **Home**: Connection status bar (`Disconnected` / `Permission needed` / `Connected`), quick **Scan All** / **Stop** / **Info** controls, categorized navigation cards (**WiFi**, **Bluetooth**, **Live List**, **Device & Admin**, **Quick Commands**, **Terminal**), and a live log strip at the bottom.
+- **WiFi**: Categorized into **Scanners** (`scanall`, `scanap`, `scansta`, `packetcount`, `pingscan`, `arpscan`, `portscan`, `mactrack`, `wardrive`), **Sniffers** (`sniffbeacon`, `sniffprobe`, `sniffdeauth`, `sniffpmkid`, `sniffraw`, `sniffpwn`, `sniffpinescan`, `sniffmultissid`, `sniffsae`, `remoteid`, `foxhunt`), **Attacks** (`deauth`, `beacon`, `probe`, `badmsg`, `sleep`, `sae`, `csa`, `quiet`, `evilportal`, `karma`), and **Tools** (channel `1–14` chips, SSID generator, MAC randomizer/cloner, Join WiFi, CSI motion).
+- **Bluetooth**: Categorized into **Sniffers** (`sniffbt`, AirTag, iBeacon, Flipper, Flock, Meta, Skimmers), **BLE Spam** (`sourapple`, `applejuice`, `google`, `samsung`, `windows`, `flipper`, `all`), and **AirTag & Lists** (`list -b`, `list -t`, `list -f`, `spoofat`, `findmy`).
+- **Live List (Targets & Lists)**: Filter chips for `APs (-a)`, `Stations (-c)`, `SSIDs (-s)`, `BLE (-b)`, `Flippers (-f)`, `AirTags (-t)`, `Probes (-p)`, and `IPs (-i)`. Tap **Refresh** to list targets, tap any parsed row to toggle selection (`select <flag> <index>`), or use **Select All** / **Clear**. Unparseable lines are shown as raw text so nothing is lost.
+- **Device & Admin**: Device `info`, `help`, `settings`, `reboot`, NeoPixel LED color/rainbow presets, screen `brightness`, GPS/NMEA/tracker controls, and SD card `ls` / `save` / `load`.
+- **Quick Commands**: Preset and custom buttons (`+` to add, long-press to edit/delete, persisted locally).
 - **Terminal**: Full monospace serial console with auto-scroll, **Copy All**, **Clear**, and a raw input box + **Send** button that sends exactly what you type plus a newline.
 
 ---

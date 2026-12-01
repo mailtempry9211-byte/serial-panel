@@ -27,6 +27,7 @@ class QuickCommandStore(private val context: Context) {
         private val KEY_COMMANDS_JSON = stringPreferencesKey("quick_commands_json")
 
         val DEFAULT_PRESETS: List<QuickCommand> = listOf(
+            "scanall",
             "scanap",
             "stopscan",
             "list -a",

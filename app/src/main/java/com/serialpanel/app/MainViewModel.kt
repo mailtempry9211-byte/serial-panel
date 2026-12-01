@@ -8,6 +8,7 @@ import com.serialpanel.app.data.QuickCommand
 import com.serialpanel.app.data.QuickCommandStore
 import com.serialpanel.app.serial.ConnectionStatus
 import com.serialpanel.app.serial.SerialManager
+import com.serialpanel.app.serial.TxEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val status: StateFlow<ConnectionStatus> = serialManager.status
     val lines: StateFlow<List<String>> = serialManager.lines
     val lineSequence: StateFlow<Long> = serialManager.lineSequence
+    val lastSent: StateFlow<TxEvent?> = serialManager.lastSent
 
     val quickCommands: StateFlow<List<QuickCommand>> = commandStore.commandsFlow
         .stateIn(
@@ -69,13 +71,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun refreshLiveList(): Boolean {
+    fun refreshLiveList(flag: String = "-a"): Boolean {
         _liveListSnapshotSeq.value = serialManager.lineSequence.value
-        return serialManager.send("list -a")
+        return serialManager.send("list $flag")
     }
 
-    fun selectLiveListIndex(index: String): Boolean {
-        return serialManager.send("select -a $index")
+    fun selectLiveListIndex(flag: String, index: String): Boolean {
+        return serialManager.send("select $flag $index")
     }
 
     fun addCustomCommand(label: String, command: String) {

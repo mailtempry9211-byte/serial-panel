@@ -4,6 +4,7 @@ import com.serialpanel.app.serial.LineAccumulator
 import com.serialpanel.app.serial.LiveListParser
 import com.serialpanel.app.serial.LiveListRow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -23,33 +24,41 @@ class SerialParsingTest {
     }
 
     @Test
-    fun liveListParserExtractsIndexNameExtraAndKeepsRawLines() {
+    fun liveListParserHandlesMarauderAndGenericFormats() {
         val input = listOf(
-            "[0] HomeWiFi (-45 dBm)",
-            "1: GuestNet | ch 6 | AA:BB:CC:DD:EE:FF",
-            "2) SimpleName",
+            "[0][CH:6] HomeWiFi -45 (selected)",
+            "[1][RSSI:-72] Galaxy Buds",
+            "[2]MAC: AA:BB:CC:DD:EE:FF Flipper_Zero",
+            "3: GuestNet | ch 11 | 11:22:33:44:55:66",
             "Scanning complete."
         )
 
         val parsed = LiveListParser.parse(input)
-        assertEquals(4, parsed.size)
+        assertEquals(5, parsed.size)
 
         val r0 = parsed[0] as LiveListRow.Parsed
         assertEquals("0", r0.index)
         assertEquals("HomeWiFi", r0.name)
-        assertEquals("-45 dBm", r0.extra)
+        assertEquals("CH:6 • -45 dBm", r0.extra)
+        assertTrue(r0.isSelected)
 
         val r1 = parsed[1] as LiveListRow.Parsed
         assertEquals("1", r1.index)
-        assertEquals("GuestNet", r1.name)
-        assertEquals("ch 6 • AA:BB:CC:DD:EE:FF", r1.extra)
+        assertEquals("Galaxy Buds", r1.name)
+        assertEquals("RSSI:-72", r1.extra)
+        assertFalse(r1.isSelected)
 
         val r2 = parsed[2] as LiveListRow.Parsed
         assertEquals("2", r2.index)
-        assertEquals("SimpleName", r2.name)
-        assertEquals(null, r2.extra)
+        assertEquals("Flipper_Zero", r2.name)
+        assertEquals("AA:BB:CC:DD:EE:FF", r2.extra)
 
-        assertTrue(parsed[3] is LiveListRow.Raw)
-        assertEquals("Scanning complete.", (parsed[3] as LiveListRow.Raw).text)
+        val r3 = parsed[3] as LiveListRow.Parsed
+        assertEquals("3", r3.index)
+        assertEquals("GuestNet", r3.name)
+        assertEquals("ch 11 • 11:22:33:44:55:66", r3.extra)
+
+        assertTrue(parsed[4] is LiveListRow.Raw)
+        assertEquals("Scanning complete.", (parsed[4] as LiveListRow.Raw).text)
     }
 }
